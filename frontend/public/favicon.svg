@@ -1,0 +1,28 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pp-fav-grad" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <path
+    d="M24 3.5L41 10.5V22.5C41 33.2 33.6 41.6 24 44.5C14.4 41.6 7 33.2 7 22.5V10.5L24 3.5Z"
+    fill="url(#pp-fav-grad)"
+  />
+  <path
+    d="M19.5 19V16.5C19.5 14.0147 21.5147 12 24 12C26.4853 12 28.5 14.0147 28.5 16.5V19"
+    stroke="#FFFFFF"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+  <rect x="16.5" y="18.5" width="15" height="11" rx="2.5" fill="#FFFFFF"/>
+  <circle cx="24" cy="23.2" r="1.4" fill="#0B1220"/>
+  <rect x="23.25" y="24" width="1.5" height="2.6" rx="0.75" fill="#0B1220"/>
+  <rect x="17" y="32" width="3" height="3" rx="0.7" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="21.5" y="32" width="2.5" height="2.5" rx="0.6" fill="#FFFFFF" fill-opacity="0.85"/>
+  <rect x="25.5" y="32" width="2.5" height="2.5" rx="0.6" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="29" y="32" width="2" height="2" rx="0.5" fill="#FFFFFF" fill-opacity="0.8"/>
+  <rect x="19.5" y="36" width="2.5" height="2.5" rx="0.6" fill="#FFFFFF" fill-opacity="0.85"/>
+  <rect x="23.5" y="36.2" width="3" height="2.6" rx="0.6" fill="#FFFFFF" fill-opacity="0.95"/>
+  <rect x="27.5" y="35.5" width="2.2" height="2.2" rx="0.5" fill="#FFFFFF" fill-opacity="0.8"/>
+</svg>
