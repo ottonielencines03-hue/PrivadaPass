@@ -168,7 +168,17 @@ Antes de realizar cambios complejos, consulta la skill correspondiente en `.agen
 
 ---
 
-## 6. Convenciones Operativas para Agentes
+## 6. Roles de Base de Datos en Supabase (Menor Privilegio)
+
+| Rol | Alcance | Privilegios | Uso |
+|---|---|---|---|
+| `postgres` | Full Admin / Owner | DDL, propietario de tablas, gestión de RLS y políticas (`BYPASSRLS`) | Administración de esquema y migraciones en Supabase |
+| `privadapass_rw` | Read-Write (App) | DML (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre las 5 tablas | `DATABASE_URL` de la API Express (Session Pooler) |
+| `privadapass_ro` | Read-Only (Auditoría) | Únicamente `SELECT` sobre tablas públicas | Auditoría y consultas de reportes externos |
+
+---
+
+## 7. Convenciones Operativas para Agentes
 
 - **Idioma del dominio y respuestas**: Los mensajes de error de la API, etiquetas de UI y documentación están en **español**.
 - **ES Modules obligatorios**: En `backend/`, todos los `import`/`export` usan extensión explícita `.js` (p. ej. `import { query } from '../config/db.js'`).

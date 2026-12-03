@@ -5,9 +5,17 @@ dotenv.config();
 
 const { Pool } = pg;
 
+if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL es obligatorio cuando NODE_ENV=production');
+}
+
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
+});
+
+pool.on('error', (err) => {
+  console.error('Error inesperado en el pool de PostgreSQL:', err);
 });
 
 /**

@@ -25,9 +25,9 @@ const pool = new Pool({
 2. **Consultas parametrizadas (`query`)**: Todas las operaciones SQL utilizan placeholders (`$1, $2, ...`), previniendo inyección SQL.
 3. **Transacciones ACID (`withTransaction`)**: Adquiere una conexión del pool (`pool.connect()`), ejecuta `BEGIN`, aplica `COMMIT` al concluir o `ROLLBACK` en caso de excepción, y garantiza `client.release()` dentro del bloque `finally` evitando fugas de conexiones en Supabase.
 
-### Observación de Auditoría y Endurecimiento Recomendado
-- El parámetro `rejectUnauthorized: false` evita errores de cadena de certificación en entornos PaaS/Supabase pooler, pero desactiva la validación de identidad del certificado del servidor frente a ataques *Man-in-the-Middle*. Para producción estricta se recomienda cargar el certificado raíz (CA) de Supabase y establecer `rejectUnauthorized: true`.
-- Se recomienda añadir un listener `pool.on('error', ...)` para capturar desconexiones inesperadas de clientes inactivos en el pooler de Supabase.
+### Observación de Auditoría y Endurecimiento Aplicado
+- El parámetro `rejectUnauthorized: false` mantiene cifrado TLS compatible con el Session Pooler de Supabase sin fallar por certificados intermedios en PaaS; para producción estricta con verificación de identidad, se recomienda inyectar el certificado CA de Supabase y usar `rejectUnauthorized: true`.
+- Se incorporó `pool.on('error', ...)` y validación estricta al arranque cuando `NODE_ENV=production` para exigir `DATABASE_URL` tanto en [`db.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/config/db.js) como en [`config/index.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/config/index.js).
 
 ---
 
@@ -41,9 +41,8 @@ const pool = new Pool({
 - En el backend, `dotenv.config()` carga `PORT`, `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL` (centralizadas también en [`backend/src/config/index.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/config/index.js)).
 - En el frontend, Vite consume exclusivamente `VITE_API_URL`, la cual es pública por naturaleza al compilarse dentro del bundle estático.
 
-### Hallazgos de Auditoría
-1. **Fallback inseguro de `JWT_SECRET` (Riesgo Alto si falta la variable)**: Tanto [`auth.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/middlewares/auth.js#L19) como [`auth.controller.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/controllers/auth.controller.js#L46) utilizan `process.env.JWT_SECRET || 'secret'`. Si en un despliegue cloud se omite `JWT_SECRET`, la API firmará y verificará tokens con el secreto literal `'secret'`.
-   - *Recomendación*: Validar al inicio de `index.js` que `JWT_SECRET` exista cuando `NODE_ENV === 'production'` y eliminar el fallback `'secret'`.
+### Hallazgos de Auditoría y Correcciones Aplicadas
+1. **Validación estricta de `JWT_SECRET` y `DATABASE_URL` en producción**: Se centralizó la obtención del secreto en `getJwtSecret()` ([`backend/src/config/index.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/config/index.js)), consumido por [`auth.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/middlewares/auth.js) y [`auth.controller.js`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/backend/src/controllers/auth.controller.js). Cuando `NODE_ENV === 'production'`, la ausencia de `DATABASE_URL` o `JWT_SECRET` lanza un error explícito en el arranque sin usar fallbacks débiles.
 2. **`.gitignore` independiente en `frontend/`**: [`frontend/.gitignore`](file:///c:/Users/Ottoniel/Desktop/PrivadaPass/frontend/.gitignore) ignora `*.local` y `dist`, pero no menciona `.env`. Aunque el `.gitignore` de la raíz protege todo el repositorio, si `frontend/` se desplegara como repositorio separado debería incluir `.env` y `.env.*`.
 
 ---
@@ -110,14 +109,30 @@ En [`backend/src/middlewares/errorHandler.js`](file:///c:/Users/Ottoniel/Desktop
 
 ---
 
-## 6. Resumen de Cumplimiento
+## 6. Matriz de Roles en Supabase (Principio de Menor Privilegio)
+
+La base de datos PostgreSQL en Supabase separa responsabilidades administrativas, operativas y de auditoría en tres roles diferenciados (sin almacenar contraseñas reales en código ni documentación):
+
+| Rol PostgreSQL | Nivel / Alcance | Permisos Concedidos | Uso Autorizado en PrivadaPass |
+|---|---|---|---|
+| `postgres` | Full Admin / Owner | Propietario de tablas, DDL (`CREATE`, `ALTER`, `DROP`), gestión de RLS y políticas, `TRUNCATE`, `rolbypassrls = true` | Migraciones de esquema, definición de constraints/índices y administración de Supabase (nunca en `DATABASE_URL` de la app en producción) |
+| `privadapass_rw` | Read-Write (Operativo) | DML sobre las 5 tablas (`SELECT`, `INSERT`, `UPDATE`, `DELETE`); sin DDL ni `TRUNCATE` | Rol configurado en `DATABASE_URL` (Session Pooler puerto `5432`) para el backend Express y carga de datos DML |
+| `privadapass_ro` | Read-Only (Auditoría) | Únicamente `SELECT` sobre las tablas públicas | Consultas de auditoría, inspección de bitácora y generación externa de reportes sin capacidad de mutación |
+
+### Nota Operativa sobre Row-Level Security (RLS) en Supabase
+En la auditoría directa sobre Supabase (`pg_tables`, `pg_roles` y `pg_policies`) se verificó que las 5 tablas (`usuarios`, `viviendas`, `visitantes`, `pases_qr`, `bitacora_accesos`) tienen `rowsecurity = true` y tanto `privadapass_rw` como `privadapass_ro` tienen `rolbypassrls = false`. Si no existen políticas RLS permisivas para esos roles, PostgreSQL deniega lecturas e inserciones (`42501: new row violates row-level security policy`). El propietario (`postgres`) debe crear las políticas correspondientes para `privadapass_rw`/`privadapass_ro` (o concederles `BYPASSRLS` si el control de acceso por fila se delega al backend Express con JWT).
+
+---
+
+## 7. Resumen de Cumplimiento
 
 | Control | Archivo Auditado | Estado | Nota Principal |
 |---|---|---|---|
-| Cifrado SSL a Supabase | `backend/src/config/db.js` | Implementado | `rejectUnauthorized: false`; considerar CA explícito en producción |
+| Cifrado SSL a Supabase | `backend/src/config/db.js` | Implementado | `rejectUnauthorized: false` + `pool.on('error')` + validación en `production` |
 | Transacciones y SQL parametrizado | `backend/src/config/db.js` | Implementado | `query()` parametrizado y `withTransaction()` con `ROLLBACK` |
 | Protección de secretos `.env` | `.gitignore` | Implementado | `.env` y `.env.*` ignorados; `!.env.example` permitido |
 | Cabeceras HTTP | `backend/src/index.js` | Implementado | `helmet()` activo antes de las rutas |
 | Política CORS | `backend/src/index.js` | Implementado | Restringido a `FRONTEND_URL` con `credentials: true` |
-| RBAC y JWT | `backend/src/middlewares/auth.js` | Implementado (con alerta) | Eliminar fallback `'secret'` en `JWT_SECRET` para producción |
+| RBAC y JWT | `backend/src/middlewares/auth.js`, `config/index.js` | Implementado | `getJwtSecret()` exige `JWT_SECRET` en `NODE_ENV=production` |
+| Menor privilegio en Supabase | `backend/.env`, `SEGURIDAD_NUBE.md` | Documentado | App usa `privadapass_rw`; requiere políticas RLS o `BYPASSRLS` habilitado por `postgres` |
 | Manejo de errores | `backend/src/middlewares/errorHandler.js` | Implementado (con alerta) | Oculta `stack` fuera de `development`; restringir `err.detail` |

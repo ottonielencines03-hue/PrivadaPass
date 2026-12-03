@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../config/index.js';
 
 /**
  * Middleware para verificar JWT en la cabecera Authorization Bearer.
@@ -16,7 +17,7 @@ export const verificarToken = (req, res, next) => {
   const token = authHeader.split(' ')[1];
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secret');
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = {
       id: decoded.id,
       rol: decoded.rol,

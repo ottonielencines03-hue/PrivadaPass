@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query } from '../config/db.js';
+import { getJwtSecret } from '../config/index.js';
 
 const ROLES_VALIDOS = ['ADMIN', 'RESIDENTE', 'GUARDIA'];
 
@@ -43,7 +44,7 @@ export const login = async (req, res, next) => {
         id: usuario.id_usuario,
         rol: usuario.rol,
       },
-      process.env.JWT_SECRET || 'secret',
+      getJwtSecret(),
       { expiresIn: '8h' }
     );
 
