@@ -95,6 +95,9 @@ export default function Layout() {
 
   const navLinks = getNavLinks();
   const iniciales = getInitials(usuario?.nombre_completo);
+  const handleLogout = () => {
+    logout();
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex overflow-x-hidden">
@@ -175,7 +178,7 @@ export default function Layout() {
             </div>
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
               className="p-2 rounded-xl text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors duration-150 cursor-pointer shrink-0"
@@ -231,7 +234,7 @@ export default function Layout() {
 
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100/80 border border-slate-200/80 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-all duration-150 cursor-pointer"
               aria-label="Cerrar sesión"
             >

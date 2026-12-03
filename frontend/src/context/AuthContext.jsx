@@ -1,9 +1,11 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
+  const navigate = useNavigate();
   const [usuario, setUsuario] = useState(() => {
     try {
       const stored = localStorage.getItem('usuario');
@@ -54,12 +56,26 @@ export function AuthProvider({ children }) {
     throw new Error('Respuesta de autenticación incompleta');
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('usuario');
     setUsuario(null);
-    window.location.href = '/login';
-  };
+    navigate('/login', { replace: true });
+  }, [navigate]);
+
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('usuario');
+      setUsuario(null);
+      if (window.location.pathname !== '/login') {
+        navigate('/login', { replace: true });
+      }
+    };
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+    return () => window.removeEventListener('auth:unauthorized', handleUnauthorized);
+  }, [navigate]);
 
   return (
     <AuthContext.Provider

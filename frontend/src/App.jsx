@@ -45,8 +45,8 @@ function RedireccionRaiz() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <BrowserRouter>
+      <AuthProvider>
         <Routes>
           {/* Ruta pública */}
           <Route path="/login" element={<Login />} />
@@ -146,7 +146,7 @@ export default function App() {
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </AuthProvider>
       </BrowserRouter>
-    </AuthProvider>
   );
 }

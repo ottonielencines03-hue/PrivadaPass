@@ -28,7 +28,7 @@ api.interceptors.response.use(
       localStorage.removeItem('usuario');
 
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-        window.location.href = '/login';
+        window.dispatchEvent(new CustomEvent('auth:unauthorized'));
       }
     }
     return Promise.reject(error);
