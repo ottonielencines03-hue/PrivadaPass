@@ -18,11 +18,18 @@ Plataforma web de control de accesos y seguridad residencial mediante códigos Q
 
 ## Despliegue en la Nube
 
-- **Frontend (Web App)**: `[Pendiente — colocar URL pública en la nube, p. ej. https://privadapass.vercel.app]`
-- **Backend (API REST)**: `[Pendiente — colocar URL pública de la API, p. ej. https://privadapass-api.onrender.com]`
-- **Health Check API**: `[URL_BACKEND]/api/health`
+- **Frontend (Web App)**: https://privada-pass.vercel.app
+- **Backend (API REST)**: https://privadapass.onrender.com
+- **Health Check API**: https://privadapass.onrender.com/api/health
+- **Base de Datos**: PostgreSQL administrado en Supabase (Session Pooler con principio de menor privilegio)
 
----
+### Credenciales de Prueba
+
+| Rol | Correo | Contraseña |
+| :--- | :--- | :--- |
+| **Administrador** | `admin@privadapass.com` | `Admin123!` |
+| **Guardia** | `guardia@privadapass.com` | `Guardia123!` |
+| **Residente** | `residente1@privadapass.com` | `Residente123!` |
 
 ## Stack Tecnológico
 
